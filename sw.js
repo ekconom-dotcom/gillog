@@ -6,10 +6,11 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
+// Only our own old caches: every project site on <user>.github.io shares one cache storage.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('gillog-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
