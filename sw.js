@@ -1,5 +1,5 @@
 const CACHE = 'gillog-v1';
-const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
@@ -16,10 +16,11 @@ self.addEventListener('activate', (e) => {
 });
 
 // Network first so a new deploy shows up right away; the cache is only the offline fallback.
+// no-cache: skip the browser's HTTP cache (GitHub Pages sets max-age=600) and revalidate with the server.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok && new URL(e.request.url).origin === location.origin) {
           const copy = res.clone();
