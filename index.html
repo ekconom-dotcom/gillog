@@ -10,16 +10,134 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     /* Same color as the manifest background, so the splash screen doesn't flash to white. */
-    body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; font-family: system-ui, sans-serif; background: #0D1020; color: #fff; }
+    body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; background: #0D1020; color: #ECE9F4; }
+    main { max-width: 26rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { margin: 0; text-align: center; }
+    #today { margin: .25rem 0 1.5rem; text-align: center; opacity: .8; }
+    h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+    fieldset { border: 0; padding: 0; margin: 0; }
+    input[type=text] { width: 100%; box-sizing: border-box; padding: .6rem; border-radius: .5rem; border: 1px solid #3a3f5c; background: #161a30; color: inherit; font-size: 1rem; }
+    .task { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+    .task input[type=checkbox] { width: 1.5rem; height: 1.5rem; flex: none; accent-color: #C9A45C; }
+    .sky { display: flex; gap: .4rem; }
+    .sky label { flex: 1; text-align: center; padding: .5rem 0; border-radius: .5rem; border: 1px solid #3a3f5c; }
+    .sky input { position: absolute; opacity: 0; }
+    .sky input:checked + span { color: #C9A45C; font-weight: bold; }
+    .sky label:has(input:checked) { border-color: #C9A45C; }
+    .sky label:has(input:focus-visible) { outline: 2px solid #C9A45C; }
+    .line { margin-bottom: .5rem; }
+    .line span { display: block; font-size: .9rem; margin-bottom: .2rem; opacity: .8; }
+    button { width: 100%; margin-top: 1.5rem; padding: .8rem; border: 0; border-radius: .5rem; background: #C9A45C; color: #1B1408; font-size: 1.05rem; font-weight: bold; }
+    #msg { min-height: 1.5em; text-align: center; }
+    /* 받침대: one week, 월~일 */
+    #stand { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; text-align: center; font-size: .8rem; padding: .75rem .5rem; border-radius: .75rem; background: #161a30; }
+    .orb { width: 2rem; height: 2rem; margin: .3rem auto 0; border-radius: 50%; border: 1px dashed #3a3f5c; }
+    /* Placeholder colors until 지명's orb images go in. */
+    .orb.color { border: 0; background: radial-gradient(circle at 35% 30%, #b8f5d8, #1f9e6b 60%, #0b4d33); }
+    .orb.pearl { border: 0; background: radial-gradient(circle at 35% 30%, #fff, #E8DCFF 60%, #9c93b5); }
+    .orb.open { border: 2px solid #C9A45C; }
+    .isToday { color: #C9A45C; font-weight: bold; }
   </style>
 </head>
 <body>
+<main>
   <h1>길록</h1>
   <p id="today"></p>
-  <script>
-    document.getElementById('today').textContent =
-      new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
-  </script>
+
+  <div id="stand" aria-label="이번 주 받침대"></div>
+
+  <form id="record">
+    <h2>오늘의 주요 (1~3개)</h2>
+    <fieldset id="tasks"></fieldset>
+
+    <h2>오늘의 하늘 (선택)</h2>
+    <fieldset class="sky" id="sky"></fieldset>
+
+    <h2>한 줄 (선택)</h2>
+    <label class="line"><span>벽: 오늘의 고비는?</span><input type="text" name="wall"></label>
+    <label class="line"><span>빛: 오늘 발견한 건?</span><input type="text" name="light"></label>
+    <label class="line"><span>길: 오늘의 한 걸음은?</span><input type="text" name="path"></label>
+
+    <button type="submit">오늘 기록 저장</button>
+    <p id="msg" role="status"></p>
+  </form>
+</main>
+
+<script src="orb.js"></script>
+<script>
+  const SKY = ['맑음', '구름', '안개', '비', '폭풍'];
+  const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  const form = document.getElementById('record');
+  const msg = document.getElementById('msg');
+
+  document.getElementById('today').textContent =
+    new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+  document.getElementById('tasks').innerHTML = [1, 2, 3].map((n) =>
+    `<div class="task"><input type="checkbox" name="done${n}" aria-label="주요 ${n} 완료">` +
+    `<input type="text" name="task${n}" placeholder="주요 ${n}" aria-label="주요 ${n}"></div>`).join('');
+  document.getElementById('sky').innerHTML = SKY.map((s) =>
+    `<label><input type="radio" name="mood" value="${s}"><span>${s}</span></label>`).join('');
+
+  // 폰 안 저장소(IndexedDB): store 'days', one record per date.
+  const dbReady = new Promise((ok, fail) => {
+    const req = indexedDB.open('gillog', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('days', { keyPath: 'date' });
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => fail(req.error);
+  });
+  function store(mode, fn) {
+    return dbReady.then((db) => new Promise((ok, fail) => {
+      const t = db.transaction('days', mode);
+      const req = fn(t.objectStore('days'));
+      t.oncomplete = () => ok(req.result);
+      // abort covers both a failed request and a full disk (quota), which fires no error event.
+      t.onabort = () => fail(t.error || new Error('저장소 작업이 취소됐어요'));
+    }));
+  }
+  // Ask the browser not to clear our data when the phone runs low on space.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+  async function drawStand() {
+    const todayKey = dayKey(new Date());
+    const keys = weekKeys(new Date());
+    const records = await Promise.all(keys.map((k) => store('readonly', (s) => s.get(k))));
+    document.getElementById('stand').innerHTML = keys.map((k, i) => {
+      const kind = orbKind(records[i], k === todayKey);
+      const label = { empty: '기록 없음', color: '색 오브', pearl: '진주 오브', open: '오늘, 진행 중' }[kind];
+      return `<div class="${k === todayKey ? 'isToday' : ''}">${DAYS[i]}<div class="orb ${kind}" role="img" aria-label="${DAYS[i]} ${label}"></div></div>`;
+    }).join('');
+  }
+
+  async function loadToday() {
+    const r = await store('readonly', (s) => s.get(dayKey(new Date())));
+    if (!r || form.task1.value) return; // don't overwrite what was typed before the read finished
+    r.tasks.forEach((t, i) => { form[`task${i + 1}`].value = t.title; form[`done${i + 1}`].checked = t.done; });
+    if (r.mood) form.querySelector(`input[name=mood][value="${r.mood}"]`).checked = true;
+    form.wall.value = r.wall; form.light.value = r.light; form.path.value = r.path;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tasks = [1, 2, 3]
+      .map((n) => ({ title: form[`task${n}`].value.trim(), done: form[`done${n}`].checked }))
+      .filter((t) => t.title);
+    if (!tasks.length) { msg.textContent = '주요를 하나 이상 적어 주세요.'; return; }
+    const record = {
+      date: dayKey(new Date()), tasks, mood: form.mood.value || null,
+      wall: form.wall.value.trim(), light: form.light.value.trim(), path: form.path.value.trim(),
+    };
+    try {
+      await store('readwrite', (s) => s.put(record));
+      msg.textContent = '저장했어요.';
+      drawStand();
+    } catch (err) {
+      msg.textContent = '저장하지 못했어요: ' + err.message;
+    }
+  });
+
+  loadToday().then(drawStand);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+</script>
 </body>
 </html>
