@@ -91,7 +91,8 @@
       const t = db.transaction('days', mode);
       const req = fn(t.objectStore('days'));
       t.oncomplete = () => ok(req.result);
-      t.onerror = () => fail(t.error);
+      // abort covers both a failed request and a full disk (quota), which fires no error event.
+      t.onabort = () => fail(t.error || new Error('저장소 작업이 취소됐어요'));
     }));
   }
   // Ask the browser not to clear our data when the phone runs low on space.
@@ -110,7 +111,7 @@
 
   async function loadToday() {
     const r = await store('readonly', (s) => s.get(dayKey(new Date())));
-    if (!r) return;
+    if (!r || form.task1.value) return; // don't overwrite what was typed before the read finished
     r.tasks.forEach((t, i) => { form[`task${i + 1}`].value = t.title; form[`done${i + 1}`].checked = t.done; });
     if (r.mood) form.querySelector(`input[name=mood][value="${r.mood}"]`).checked = true;
     form.wall.value = r.wall; form.light.value = r.light; form.path.value = r.path;
