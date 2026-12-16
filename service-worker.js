@@ -20,7 +20,8 @@ const SHELL = ['./', './index.html', './manifest.json', './orb.js', './icon-192.
   './study_desk.jpg'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
+  // no-cache like the fetch handler below, so a fresh install never stores copies from before a deploy.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'no-cache' })))));
   self.skipWaiting();
 });
 
