@@ -183,7 +183,7 @@ textarea{width:100%;min-height:58px;border-radius:12px;border:1px solid var(--li
 #map .mtop b{font-family:"Gowun Batang",serif;font-size:21px;color:#f6e6c4;text-shadow:0 1px 3px #000a}
 #map .mtop span{font-size:13px;color:#f1dcb3cc;margin-left:6px}
 .mbtn{border:1px solid #6b4422;background:#f3e2bdee;color:#4a2a12;font:700 13px/1 "Noto Sans KR",sans-serif;padding:9px 12px;border-radius:12px;cursor:pointer;min-height:36px;box-shadow:0 2px 6px #0005}
-.mbtn:disabled{opacity:.45;cursor:default}#map .mtop{align-items:flex-start}#map .mtop>div:first-child{padding-top:8px}.mside{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.mico{display:flex;flex-direction:column;gap:6px}.mico button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid #6b442266;background:#ecd9b0a6;cursor:pointer;opacity:.72;box-shadow:0 1px 3px #0003;transition:opacity .2s}.mico button:hover,.mico button:focus-visible{opacity:1}.mico button:focus-visible{outline:2px solid #fff3cf;outline-offset:2px}.mtoast{position:absolute;right:14px;top:150px;z-index:9;max-width:230px;padding:10px 13px;border-radius:12px;border:1px solid #6b442266;background:#f3e2bdf2;color:#4a2a12;font:500 12.5px/1.5 "Noto Sans KR",sans-serif;box-shadow:0 3px 10px #0004;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .25s,transform .25s}.mtoast.on{opacity:1;transform:none}.mtoast b{display:block;font:700 13.5px/1.4 "Gowun Batang",serif;margin-bottom:2px}.mico svg{fill:none;stroke:#5a3519;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.mbtn:focus-visible,.mcta:focus-visible,#msvg .dest:focus-visible{outline:2px solid #fff3cf;outline-offset:2px}
+.mbtn:disabled{opacity:.45;cursor:default}#map .mtop{align-items:flex-start}#map .mtop>div:first-child{padding-top:8px}.mside{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.mico{display:flex;flex-direction:column;gap:20px}.mico button{position:relative}.mico button::after{content:attr(aria-label);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font:700 10px/1.2 "Noto Sans KR",sans-serif;color:#f6e6c4;text-shadow:0 1px 2px #000c}.mico button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid #6b442266;background:#ecd9b0a6;cursor:pointer;opacity:.72;box-shadow:0 1px 3px #0003;transition:opacity .2s}.mico button:hover,.mico button:focus-visible{opacity:1}.mico button:focus-visible{outline:2px solid #fff3cf;outline-offset:2px}.mtoast{position:absolute;right:14px;top:150px;z-index:9;max-width:230px;padding:10px 13px;border-radius:12px;border:1px solid #6b442266;background:#f3e2bdf2;color:#4a2a12;font:500 12.5px/1.5 "Noto Sans KR",sans-serif;box-shadow:0 3px 10px #0004;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .25s,transform .25s}.mtoast.on{opacity:1;transform:none}.mtoast b{display:block;font:700 13.5px/1.4 "Gowun Batang",serif;margin-bottom:2px}.mico svg{fill:none;stroke:#5a3519;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.mbtn:focus-visible,.mcta:focus-visible,#msvg .dest:focus-visible{outline:2px solid #fff3cf;outline-offset:2px}
 #msvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #msvg text{font-family:"Gowun Batang",serif;font-weight:700;fill:#3e220e}
 #msvg .dest{cursor:pointer}
@@ -223,6 +223,12 @@ textarea{width:100%;min-height:58px;border-radius:12px;border:1px solid var(--li
 .mday .qs span.cr{border-color:#c0632d;color:#8a3a12}
 .mday .qs span.cr::before{content:"이월 ";font-weight:700}
 .mbar{display:flex;gap:8px}
+.mprev{all:unset;box-sizing:border-box;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;cursor:pointer;font:500 13px/1.3 "Noto Sans KR",sans-serif;color:#4a2e16}
+.mprev:focus-visible{outline:2px solid #6b4422;outline-offset:2px;border-radius:8px}
+.mprev span{padding:6px 10px;border-radius:10px;background:#fffaf0cc;border:1px solid #b8925e;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mprev span::before{content:"○ ";color:#8a6034}.mprev span.ok::before{content:"✓ ";color:#2f6a3a}
+.mprev small{font-size:12px;color:#7a5a3a}
+.mpanel.open .mprev{display:none}
 .mcta{flex:1;border:0;border-radius:14px;min-height:48px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;background:#4a2a12;color:#f6e6c4;box-shadow:0 3px 8px #0004}
 .mcta.alt{flex:0 0 auto;padding:0 14px;background:#f8ecd2;color:#4a2a12;border:1px solid #8a6034}
 @media(prefers-reduced-motion:reduce){.po{animation:none}.view,.sheet{transition:none}}
@@ -234,8 +240,9 @@ textarea{width:100%;min-height:58px;border-radius:12px;border:1px solid var(--li
    
    <div class="mpanel">
     <button type="button" class="mtog" id="mtog" aria-expanded="false" aria-controls="mday"><span class="grip"></span><b>오늘의 길</b><small id="mtoday"></small><i>▲</i></button>
+    <button type="button" class="mprev" id="mprev"></button>
     <ul class="mday" id="mday"></ul>
-    <div class="mbar"><button type="button" class="mcta" id="mped">받침대로</button><button type="button" class="mcta alt" id="mwrite">오늘 기록</button></div>
+    <div class="mbar"><button type="button" class="mcta" id="mped">이번 주 오브 보기</button><button type="button" class="mcta alt" id="mwrite">오늘 기록</button></div>
    </div>
   </section>
   <section class="view" id="home" aria-label="홈">
@@ -1012,7 +1019,8 @@ const MSH=([x,y])=>[450+(x-450)*.86,y+170];MSTART.splice(0,2,...MSH(MSTART));MRO
 const NS='http://www.w3.org/2000/svg';
 function crPath(P){let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
  d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d}
-function mprog(p){const tot=p.total||(p.dl?Math.max(7,Math.round((pISO(p.dl)-QSTART())/864e5)+(p.past||0)):30);return Math.min(.97,Math.max(.03,((p.past||0)+(p.days?p.days.length:0))/tot))}
+function mdays(p){const tot=p.total||(p.dl?Math.max(7,Math.round((pISO(p.dl)-QSTART())/864e5)+(p.past||0)):30);return [(p.past||0)+(p.days?p.days.length:0),tot]}
+function mprog(p){const [n,tot]=mdays(p);return Math.min(.97,Math.max(.03,n/tot))}
 /* 거친 펜 X: 끝이 가늘고 가운데가 두꺼운 획 두 번씩 */
 function inkX(cx,cy,seed){let r=seed*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const out=[];out.ends=[];
  const stroke=(x0,y0,x1,y1,w)=>{const n=14,dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,A=[],B=[];
@@ -1051,11 +1059,13 @@ function renderMap(AN){savePage();qCap();const S=$('msvg');S.innerHTML='<defs><f
   const xs=inkX(e[0],e[1],i);xs.forEach((d,k)=>{const pe=el('path',{d,fill:'#5a1a0c',opacity:.9,filter:'url(#mink)'},gd);
    if(an){const [x0,y0,x1,y1]=xs.ends[k],ux=(x1-x0),uy=(y1-y0),ul=Math.hypot(ux,uy),ex=ux/ul*8,ey=uy/ul*8,id='mkx'+k,m=el('mask',{id,maskUnits:'userSpaceOnUse',x:e[0]-80,y:e[1]-80,width:160,height:160},defs);
     el('line',{x1:x0-ex,y1:y0-ey,x2:x1+ex,y2:y1+ey,stroke:'#fff','stroke-width':34,pathLength:1,class:'an-draw',...tm(B+(k<2?0:.36)+(k%2)*.05)},m);pe.setAttribute('mask',`url(#${id})`)}});
-  const nm=p.name+(p.dl?'  '+dday(p.dl):''),w=Math.max(150,nm.length*26+50),by=e[1]-78,bx=Math.min(785-w/2,Math.max(118+w/2,e[0]));
+  const [dn,dt]=mdays(p),nm=p.name+(p.dl?' · '+dday(p.dl):'')+' · '+dn+'/'+dt+'일',w=Math.max(150,nm.length*21+60),by=e[1]-78,bx=Math.min(785-w/2,Math.max(118+w/2,e[0]));
   const gb=el('g',an?{class:'an-fade',...tm(B+.8)}:{},gd);
   el('path',{d:`M${bx-w/2},${by-26} h${w} l-14,26 l14,26 h${-w} l14,-26 z`,fill:'#f3e2bd',stroke:'#5a3418','stroke-width':3},gb);
   el('circle',{cx:bx-w/2+34,cy:by,r:9,fill:c[2],stroke:'#3a2210','stroke-width':2},gb);
   const tn=el('text',{x:bx-w/2+52,y:by+10,'font-size':28},gb);tn.textContent=nm;
+  // 진행률 바: 기록한 날 / 마감까지 전체 날
+  const pw=w-40,px=bx-w/2+20;el('rect',{x:px,y:by+36,width:pw,height:9,rx:4.5,fill:'#f3e2bd',stroke:'#5a3418','stroke-width':2},gb);el('rect',{x:px,y:by+36,width:Math.max(9,pw*Math.min(1,dn/dt)),height:9,rx:4.5,fill:c[2]},gb);
   if(an)renderMap.box=[Math.min(...R.map(p=>p[0]),bx-w/2),Math.min(...R.map(p=>p[1]),by-30),Math.max(...R.map(p=>p[0]),bx+w/2),Math.max(...R.map(p=>p[1]))+60];
   // 지금 위치: 퀘스트 색 오브
   const q=pa.getPointAtLength(L*fr),go=el('g',an?{class:'an-fade',...tm(G+.5),id:'morb'+i,'data-fr':fr}:{id:'morb'+i,'data-fr':fr});el('circle',{cx:q.x,cy:q.y,r:30,fill:c[2],opacity:.28},go);
@@ -1067,6 +1077,10 @@ function renderMap(AN){savePage();qCap();const S=$('msvg');S.innerHTML='<defs><f
  const ts=el('text',{x:MSTART[0],y:MSTART[1]+52,'font-size':26,'text-anchor':'middle'});ts.textContent='출발';ts.setAttribute('paint-order','stroke');ts.setAttribute('stroke','#f2e0b6');ts.setAttribute('stroke-width','7');
  // 오늘의 데일리
  $('mdate').textContent=fmt(dOf(TSI));$('mtoday').textContent=PAGES.length+'개의 길';
+ // 접힌 상태에서도 오늘 할 일 2개까지 보이게. 누르면 오늘 기록
+ const TQ=PAGES.flatMap(p=>(p.quests||[]).filter(Boolean).map(t=>[t,recToday(p)])),left=TQ.filter(q=>!q[1]);
+ $('mprev').innerHTML=!PAGES.length?'':!TQ.length?'<small>오늘 할 일을 아직 안 정했어요</small>':!left.length?`<span class="ok">오늘 할 일 ${TQ.length}개 모두 기록했어요</span>`:left.slice(0,2).map(q=>`<span>${esc(q[0])}</span>`).join('')+(left.length>2?`<small>외 ${left.length-2}개</small>`:'');
+ $('mprev').setAttribute('aria-label','오늘 할 일: '+(left.map(q=>q[0]).join(', ')||'없음')+'. 눌러서 오늘 기록');$('mprev').hidden=!PAGES.length;
  $('mday').innerHTML=PAGES.map(p=>{const c=col(p.k),qs=(p.quests||[]).filter(Boolean),cr=p.carry||[];
   return `<li style="--c:${c[2]}"><i style="background:${c[2]}"></i><span class="nm">${esc(p.name)}</span><div class="qs">${qs.length?qs.map(t=>`<span${cr.includes(t)?' class="cr"':''}>${esc(t)}</span>`).join(''):'<span>내일 길을 아직 안 정했어요</span>'}</div></li>`}).join('')}
 /* 중간 지점: 상세 카드 + 도달 → 오브 이동 */
@@ -1087,6 +1101,7 @@ const toPed=i=>{if(phase==='busy')return;if(i!=null&&i!==CUR)loadPage(i);scr.cla
 $('mtog').addEventListener('click',()=>{const o=$('mtog').closest('.mpanel').classList.toggle('open');$('mtog').setAttribute('aria-expanded',o)});
 $('mped').addEventListener('click',()=>toPed());
 $('mwrite').addEventListener('click',()=>{toPed();setTimeout(()=>$('go').click(),260)});
+$('mprev').addEventListener('click',()=>$('mwrite').click());
 $('mnew').addEventListener('click',()=>openQuest(false));
 /* 지도 이동·확대 (드래그, 핀치, 휠, 더블탭) */
 const MV={s:1,x:0,y:0,moved:false};const mvp=$('mvp'),mw=$('mworld');
