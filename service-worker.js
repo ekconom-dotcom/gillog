@@ -1,4 +1,4 @@
-const CACHE = 'gillog-v2';
+const CACHE = 'gillog-v3';
 // Everything the screens draw, so the app works offline from the first install (about 11 MB).
 const SHELL = ['./', './index.html', './manifest.json', './orb.js', './icon-192.png', './icon-512.png',
   './cloudmask.png', './colors/amber_burst.png', './colors/amber_marble.png', './colors/amber_o2back.png',
